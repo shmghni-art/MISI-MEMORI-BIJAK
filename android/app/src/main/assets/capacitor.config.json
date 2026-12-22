@@ -1,0 +1,15 @@
+{
+	"appId": "my.edu.misimemoribijak",
+	"appName": "Misi Memori Bijak",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"hostname": "localhost",
+		"cleartext": false
+	},
+	"android": {
+		"backgroundColor": "#7DD3FC",
+		"allowMixedContent": false,
+		"webContentsDebuggingEnabled": false
+	}
+}

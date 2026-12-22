@@ -1,0 +1,90 @@
+name: Build Android APK (Misi Memori Bijak)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build PWA + Capacitor Android Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install project dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript type check
+        run: npm run lint
+
+      - name: Build production PWA web assets
+        run: npm run build
+
+      - name: Run 100% offline & PWA audit
+        run: npm run audit:offline
+
+      - name: Sync web assets to Capacitor Android project
+        run: npm run android:sync
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK (API 35)
+        uses: android-actions/setup-android@v3
+
+      - name: Ensure Android SDK Platform 35 & Build-Tools 35 are installed
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK output exists
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "ERROR: APK file was not generated at $APK_PATH"
+            exit 1
+          fi
+          cp "$APK_PATH" "android/app/build/outputs/apk/debug/misi-memori-bijak-debug.apk"
+          ls -lh "android/app/build/outputs/apk/debug/misi-memori-bijak-debug.apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: misi-memori-bijak-android-apk
+          path: android/app/build/outputs/apk/debug/misi-memori-bijak-debug.apk
+          if-no-files-found: error
+          retention-days: 30

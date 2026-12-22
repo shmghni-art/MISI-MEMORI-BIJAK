@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Misi Memori Bijak</string>
+    <string name="title_activity_main">Misi Memori Bijak</string>
+    <string name="package_name">my.edu.misimemoribijak</string>
+    <string name="custom_url_scheme">my.edu.misimemoribijak</string>
+</resources>
